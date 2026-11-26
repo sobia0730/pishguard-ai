@@ -388,3 +388,38 @@ freeze the candidate and threshold on validation, obtain a fresh unseen
 and separately versioned holdout, and run the evaluation once as a
 separately authorized promotion step. Record its result and version
 before deciding whether to promote the model.
+
+## Phase 8 — Member 2 orchestration and CI/CD
+
+Member 2 automation reuses the four DVC stages defined above. It does not
+reimplement ingestion, feature extraction, training logic, final holdout
+evaluation, model serving, or deployment.
+
+The Airflow DAG is in
+`orchestration/dags/phishguard_training_pipeline.py`. It pulls the raw DVC
+input, then runs `validate`, `preprocess`, `prepare_feast`, and
+`train_candidate` in order. Airflow stops downstream work after a failure,
+retries each failed task once, and records task/run metadata and the log URL.
+See `orchestration/README.md` for Airflow variables, DagsHub credential setup,
+and local test commands.
+
+Two GitHub Actions workflows keep ordinary CI separate from credentialed
+candidate reproduction:
+
+- `.github/workflows/ci.yml` runs Ruff, validates the DVC contract and graph,
+  and runs all tests on pushes and pull requests. It uses read-only repository
+  permissions and no DagsHub credentials.
+- `.github/workflows/candidate-reproduction.yml` is manual-only. It uses the
+  protected `candidate-reproduction` environment, pulls versioned DVC inputs,
+  force-reproduces the validation-only candidate, verifies the pipeline and
+  tests, and uploads the validation report. DVC artifacts are pushed only when
+  the operator explicitly selects `publish_dvc_artifacts`.
+
+Configure these GitHub environment secrets without printing or committing
+their values:
+
+- `DAGSHUB_USERNAME`: the DagsHub account name with repository access.
+- `DAGSHUB_TOKEN`: a DagsHub access token stored as a masked GitHub secret.
+
+The manual workflow does not score the reserved test split, update an MLflow
+alias, promote a model, or implement Member 3's API and deployment scope.

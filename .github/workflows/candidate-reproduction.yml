@@ -1,0 +1,76 @@
+name: Reproduce validation candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_dvc_artifacts:
+        description: Push the reproduced DVC artifacts to the configured DagsHub remote
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phishguard-candidate-reproduction
+  cancel-in-progress: false
+
+jobs:
+  reproduce_candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: candidate-reproduction
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Configure private DagsHub credentials
+        env:
+          DAGSHUB_USERNAME: ${{ secrets.DAGSHUB_USERNAME }}
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+        run: |
+          test -n "$DAGSHUB_USERNAME"
+          test -n "$DAGSHUB_TOKEN"
+          python -m dvc remote modify --local dagshub auth basic
+          python -m dvc remote modify --local dagshub user "$DAGSHUB_USERNAME"
+          python -m dvc remote modify --local dagshub password "$DAGSHUB_TOKEN"
+
+      - name: Pull versioned inputs
+        run: python -m dvc pull -r dagshub
+
+      - name: Reproduce validation-only candidate
+        run: python -m dvc repro --force train_candidate
+
+      - name: Verify pipeline and tests
+        run: |
+          python -m dvc status
+          python scripts/check_pipeline_contract.py
+          python -m pytest -q
+          git diff --exit-code -- dvc.lock
+
+      - name: Publish DVC artifacts
+        if: ${{ inputs.publish_dvc_artifacts }}
+        run: python -m dvc push -r dagshub train_candidate
+
+      - name: Upload candidate validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-validation-report
+          path: reports/candidate_validation.json
+          if-no-files-found: error
+          retention-days: 14
