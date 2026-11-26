@@ -18,6 +18,7 @@ def test_airflow_dag_orchestrates_existing_dvc_stages_in_order():
     positions = [source.index(command) for command in expected_commands]
     assert positions == sorted(positions)
     assert "on_failure_callback" in source
+    assert '"PATH": PROJECT_PYTHON_DIR' in source
     assert "dvc status" in source
     assert "pytest -q" in source
 

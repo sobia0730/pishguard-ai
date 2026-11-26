@@ -110,8 +110,9 @@ def main() -> None:
         clean, report = validate_dataset(load_legitphish(args.csv))
         CLEAN_CSV.parent.mkdir(parents=True, exist_ok=True)
         QUALITY_REPORT.parent.mkdir(parents=True, exist_ok=True)
-        clean.to_csv(CLEAN_CSV, index=False)
-        QUALITY_REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        clean.to_csv(CLEAN_CSV, index=False, lineterminator="\n")
+        with QUALITY_REPORT.open("w", encoding="utf-8", newline="\n") as report_file:
+            report_file.write(json.dumps(report, indent=2) + "\n")
     except (OSError, ValueError) as error:
         parser.exit(1, f"Validation failed: {error}\n")
 

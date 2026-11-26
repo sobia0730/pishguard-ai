@@ -20,9 +20,11 @@ LOGGER = logging.getLogger(__name__)
 PROJECT_ROOT = Path(os.environ.get("PHISHGUARD_PROJECT_ROOT", Path.cwd())).resolve()
 PYTHON_BIN = os.environ.get("PHISHGUARD_PYTHON", sys.executable)
 DVC_REMOTE = os.environ.get("PHISHGUARD_DVC_REMOTE", "dagshub")
+PROJECT_PYTHON_DIR = str(Path(PYTHON_BIN).expanduser().resolve().parent)
 
 COMMON_ENV = {
     "DVC_REMOTE": DVC_REMOTE,
+    "PATH": PROJECT_PYTHON_DIR + os.pathsep + os.environ.get("PATH", ""),
     "PYTHON_BIN": PYTHON_BIN,
     "PYTHONUNBUFFERED": "1",
 }

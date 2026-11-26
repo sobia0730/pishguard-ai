@@ -51,7 +51,7 @@ jobs:
           python -m dvc remote modify --local dagshub password "$DAGSHUB_TOKEN"
 
       - name: Pull versioned inputs
-        run: python -m dvc pull -r dagshub
+        run: python -m dvc pull -r dagshub data/raw/url_features_extracted1.csv.dvc
 
       - name: Reproduce validation-only candidate
         run: python -m dvc repro --force train_candidate

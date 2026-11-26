@@ -94,7 +94,8 @@ def main() -> None:
     CANDIDATE_MODEL.parent.mkdir(parents=True, exist_ok=True)
     CANDIDATE_REPORT.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(bundle, CANDIDATE_MODEL, compress=3)
-    CANDIDATE_REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    with CANDIDATE_REPORT.open("w", encoding="utf-8", newline="\n") as report_file:
+        report_file.write(json.dumps(report, indent=2) + "\n")
     print(f"Validation-only candidate: {bundle['model_version']}")
 
 

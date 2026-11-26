@@ -33,6 +33,10 @@ outside the Member 2 boundary.
 | `PHISHGUARD_PYTHON` | Recommended | Absolute path to the project virtual environment's Python executable. Defaults to the scheduler's Python. |
 | `PHISHGUARD_DVC_REMOTE` | No | DVC remote name. Defaults to `dagshub`. |
 
+The DAG prepends the directory containing `PHISHGUARD_PYTHON` to `PATH`.
+This is required because DVC stage commands use `python`; without the PATH
+guard, DVC could run a different machine-wide interpreter and dependency set.
+
 DagsHub authentication belongs in DVC's local configuration or the secret
 backend used by the Airflow deployment. The DAG passes only the remote name;
 it does not contain usernames or tokens.
@@ -43,8 +47,12 @@ Example local DVC setup, entered in a private terminal:
 python -m dvc remote modify --local dagshub auth basic
 python -m dvc remote modify --local dagshub user YOUR_DAGSHUB_USERNAME
 python -m dvc remote modify --local dagshub password YOUR_DAGSHUB_TOKEN
-python -m dvc pull -r dagshub
+python -m dvc pull -r dagshub data/raw/url_features_extracted1.csv.dvc
 ```
+
+The raw input is pulled first and downstream artifacts are reproduced from it.
+This avoids treating a missing derived cache object as a substitute for a
+pipeline run.
 
 ## Airflow setup
 

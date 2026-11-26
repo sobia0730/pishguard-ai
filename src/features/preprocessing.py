@@ -159,7 +159,7 @@ def main() -> None:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         FEATURE_REPORT.parent.mkdir(parents=True, exist_ok=True)
         for name, frame in splits.items():
-            frame.to_csv(paths[name], index=False)
+            frame.to_csv(paths[name], index=False, lineterminator="\n")
         report = {
             "features": [
                 {"name": name, "dtype": "int32", "definition": definition}
@@ -184,7 +184,8 @@ def main() -> None:
             "cross_split_domain_group_overlap": 0,
             "splits": summary,
         }
-        FEATURE_REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        with FEATURE_REPORT.open("w", encoding="utf-8", newline="\n") as report_file:
+            report_file.write(json.dumps(report, indent=2) + "\n")
     except (OSError, ValueError, TypeError) as error:
         parser.exit(1, f"Preprocessing failed: {error}\n")
 
