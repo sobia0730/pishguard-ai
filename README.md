@@ -423,3 +423,43 @@ their values:
 
 The manual workflow does not score the reserved test split, update an MLflow
 alias, promote a model, or implement Member 3's API and deployment scope.
+
+
+## Phase 9 — Local serving stack and AWS deployment
+
+The local serving and monitoring stack runs via Docker Compose from the repository root (`D:\projects\pishguard-ai`):
+
+```powershell
+docker compose up -d
+docker compose ps
+
+Services & Ports
+Serving API (phishguard-serving-api): http://localhost:5000 (Gunicorn serving endpoint with health and inference routes)
+
+Prometheus (phishguard-prometheus): http://localhost:9090 (metrics scraping for API and model monitoring)
+
+Grafana (phishguard-grafana): http://localhost:3000 (dashboards provisioned via /var/lib/grafana/dashboards)
+
+Local Storage & Docker Notes
+Docker Desktop's virtual disk is stored under D:\DockerDesktopData (DockerDesktopWSL) so C: drive free space remains healthy during local runs.
+
+Keep Kubernetes disabled in Docker Desktop during standard docker compose work unless actively testing Kubernetes manifests.
+
+AWS Deployment (aws/README_AWS.md)
+Detailed AWS deployment notes are maintained in aws/README_AWS.md, covering:
+
+Provisioning compute (EC2/ECS/EKS) and configuring security groups for ports 5000, 9090, and 3000 (or placing an ALB/reverse proxy in front)
+
+Pushing the serving container image to Amazon ECR
+
+Deploying docker-compose.yml and monitoring/ configs on the target instance and verifying API health, Prometheus targets, and Grafana dashboards
+
+
+### Save Aur Commit Karne Ke Commands
+`README.md` save karne ke baad PowerShell mein yeh commands chala kar check aur push kar sakti hain:
+
+```powershell
+git status
+git add README.md
+git commit -m "docs: add local serving stack and AWS deployment section to README"
+git push origin main
