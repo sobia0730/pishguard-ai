@@ -1,0 +1,20 @@
+groups:
+  - name: phishguard_alerts
+    rules:
+      - alert: PhishGuardHighErrorCount
+        expr: phishguard_errors_total > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PhishGuard API error count exceeded threshold"
+          description: "Total error count on PhishGuard API is above 5."
+
+      - alert: PhishGuardElevatedLatency
+        expr: phishguard_inference_avg_latency_ms > 500
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PhishGuard inference latency is elevated"
+          description: "Average inference latency exceeded 500ms."
