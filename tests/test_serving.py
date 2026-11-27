@@ -3,14 +3,22 @@ from __future__ import annotations
 from serving.app import app
 
 
-def test_health_endpoint() -> None:
+def test_health_and_model_info_endpoints() -> None:
     client = app.test_client()
-    response = client.get("/health")
-    assert response.status_code == 200
-    data = response.get_json()
-    assert data["status"] == "ok"
-    assert data["model_loaded"] is True
-    assert data["model_version"] == "phishguard-candidate-b659ea18ba9d"
+
+    health_resp = client.get("/health")
+    assert health_resp.status_code == 200
+    health_data = health_resp.get_json()
+    assert health_data["status"] == "ok"
+    assert health_data["model_loaded"] is True
+    assert health_data["model_version"] == "phishguard-candidate-b659ea18ba9d"
+
+    info_resp = client.get("/model-info")
+    assert info_resp.status_code == 200
+    info_data = info_resp.get_json()
+    assert info_data["model_name"] == "random_forest"
+    assert info_data["model_version"] == "phishguard-candidate-b659ea18ba9d"
+    assert info_data["feature_count"] == 10
 
 
 def test_predict_valid_and_invalid() -> None:

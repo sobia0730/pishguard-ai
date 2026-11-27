@@ -51,6 +51,27 @@ def health() -> tuple:
         return jsonify({"status": "error", "model_loaded": False, "detail": str(exc)}), 500
 
 
+@app.get("/model-info")
+def model_info() -> tuple:
+    try:
+        svc = get_model_service()
+        return (
+            jsonify(
+                {
+                    "model_name": svc.model_name,
+                    "model_version": svc.model_version,
+                    "threshold": svc.threshold,
+                    "feature_count": len(svc.feature_order),
+                    "feature_order": svc.feature_order,
+                    "label_names": svc.label_names,
+                }
+            ),
+            200,
+        )
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
 @app.get("/metrics")
 def metrics() -> tuple:
     avg_latency_ms = (TOTAL_LATENCY_SECONDS / REQUEST_COUNT * 1000.0) if REQUEST_COUNT > 0 else 0.0
