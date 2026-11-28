@@ -36,7 +36,7 @@ jobs:
       - name: Security scan
         run: |
           python -m bandit -r src serving -ll
-          python -m pip-audit --desc
+          python -m pip_audit --desc
 
       - name: Validate DVC contract
         run: |
