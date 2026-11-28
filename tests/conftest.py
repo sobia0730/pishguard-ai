@@ -8,10 +8,10 @@ MODEL_FILE = Path("models/phishguard_v1.joblib")
 
 
 class FakeModelService:
-    model_name = "PhishGuardURLClassifier"
-    model_version = "test"
+    model_name = "random_forest"
+    model_version = "phishguard-candidate-b659ea18ba9d"
     threshold = 0.5
-    feature_order = ["f1", "f2"]
+    feature_order = [f"f{i}" for i in range(1, 11)]
     label_names = {0: "legitimate", 1: "phishing"}
 
     def predict_url(self, url: str) -> dict:
@@ -19,10 +19,11 @@ class FakeModelService:
         return {
             "url": url,
             "is_phishing": is_phishing,
-            "label": "phishing" if is_phishing else "legitimate",
+            "prediction": "phishing" if is_phishing else "legitimate",
             "probability": 0.9 if is_phishing else 0.1,
             "threshold": self.threshold,
             "model_version": self.model_version,
+            "features": {name: 0 for name in self.feature_order},
         }
 
 
