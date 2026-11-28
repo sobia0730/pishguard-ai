@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: phishguard-ai-kfp-pipeline
+spec:
+  entrypoint: phishguard-ai-kfp-pipeline
+  arguments:
+    parameters:
+      - name: raw_data_path
+        value: data/raw/url_features_extracted1.csv
+      - name: min_pr_auc
+        value: "0.80"
+  templates:
+    - name: phishguard-ai-kfp-pipeline
+      dag:
+        tasks:
+          - name: preprocess-op
+            template: preprocess-op
+          - name: train-op
+            dependencies: [preprocess-op]
+            template: train-op
+          - name: evaluate-op
+            dependencies: [train-op]
+            template: evaluate-op
+    - name: preprocess-op
+      container:
+        image: python:3.11-slim
+        command: [python, -m, src.features.preprocessing]
+    - name: train-op
+      retryStrategy:
+        limit: 2
+      container:
+        image: python:3.11-slim
+        command: [python, -m, src.models.candidate]
+    - name: evaluate-op
+      container:
+        image: python:3.11-slim
+        command: [python, -m, src.models.evaluation]

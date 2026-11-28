@@ -1,0 +1,8 @@
+candidate_model:
+  algorithm: RandomForestClassifier
+  n_estimators: 200
+  max_depth: 12
+  random_state: 42
+selection_thresholds:
+  min_pr_auc: 0.80
+  max_fpr: 0.05

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: phishguard-api-sa
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::<AWS_ACCOUNT_ID>:role/PhishGuardEKSServiceRole
+---
+# Least-privilege IAM policy document for S3 artifacts & CloudWatch logs
+# {
+#   "Version": "2012-10-17",
+#   "Statement": [
+#     {"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket"], "Resource": ["arn:aws:s3:::phishguard-ai-artifacts/*"]},
+#     {"Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "*"}
+#   ]
+# }

@@ -1,0 +1,12 @@
+project:
+  name: phishguard-ai
+  registry_model_name: PhishGuardURLClassifier
+  alias: candidate
+serving:
+  port: 5000
+  health_endpoint: /health
+  predict_endpoint: /predict
+monitoring:
+  prometheus_port: 9090
+  grafana_port: 3000
+  drift_psi_threshold: 0.20
