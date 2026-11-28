@@ -425,41 +425,83 @@ The manual workflow does not score the reserved test split, update an MLflow
 alias, promote a model, or implement Member 3's API and deployment scope.
 
 
-## Phase 9 — Local serving stack and AWS deployment
+## Phase 9: Member 3 serving, monitoring and deployment
 
-The local serving and monitoring stack runs via Docker Compose from the repository root (`D:\projects\pishguard-ai`):
+Member 3 owns the Flask serving API, BentoML wrapper, Docker packaging, Kubernetes manifests, Prometheus and Grafana monitoring, and AWS deployment. The API loads the trusted Phase 5 bundle and does not retrain or rescore anything.
+
+### Serving API
+
+The Flask app is in `serving/app.py` and loads the model through `serving/model_loader.py`.
+
+| Endpoint | Method | Purpose |
+| --- | --- | --- |
+| `/health` | GET | Service status, model version, threshold, and uptime |
+| `/model-info` | GET | Model name, version, threshold, and ordered feature list |
+| `/predict` | POST | Phishing or legitimate decision for one URL |
+| `/metrics` | GET | Prometheus metrics (requests, errors, predictions, latency) |
+
+Example request and response:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:5000/predict -ContentType "application/json" -Body '{"url": "http://192.168.1.1/login/verify-account"}'
+```
+
+An empty or missing `url` returns HTTP 400. Model loading failures return HTTP 500. URLs are never visited or logged.
+
+### Local stack with Docker Compose
+
+From the repository root in PowerShell:
 
 ```powershell
 docker compose up -d
 docker compose ps
+```
 
-Services & Ports
-Serving API (phishguard-serving-api): http://localhost:5000 (Gunicorn serving endpoint with health and inference routes)
+| Service | Container | URL |
+| --- | --- | --- |
+| Serving API (Gunicorn) | `phishguard-serving-api` | http://localhost:5000 |
+| Prometheus | `phishguard-prometheus` | http://localhost:9090 |
+| Grafana | `phishguard-grafana` | http://localhost:3000 |
 
-Prometheus (phishguard-prometheus): http://localhost:9090 (metrics scraping for API and model monitoring)
+Prometheus scrapes the API `/metrics` endpoint. Grafana loads its dashboards from `/var/lib/grafana/dashboards`, mounted from the `monitoring/` folder, which also holds the drift monitor.
 
-Grafana (phishguard-grafana): http://localhost:3000 (dashboards provisioned via /var/lib/grafana/dashboards)
+Notes for Windows:
 
-Local Storage & Docker Notes
-Docker Desktop's virtual disk is stored under D:\DockerDesktopData (DockerDesktopWSL) so C: drive free space remains healthy during local runs.
+- Docker Desktop stores its virtual disk under `D:\DockerDesktopData` to keep C: free.
+- Keep Kubernetes disabled in Docker Desktop during normal Compose work.
+- `models/` is ignored by Git, so a fresh checkout needs the Phase 5 bundle `models/phishguard_v1.joblib` before the container can serve real predictions.
 
-Keep Kubernetes disabled in Docker Desktop during standard docker compose work unless actively testing Kubernetes manifests.
+### Kubernetes
 
-AWS Deployment (aws/README_AWS.md)
-Detailed AWS deployment notes are maintained in aws/README_AWS.md, covering:
-
-Provisioning compute (EC2/ECS/EKS) and configuring security groups for ports 5000, 9090, and 3000 (or placing an ALB/reverse proxy in front)
-
-Pushing the serving container image to Amazon ECR
-
-Deploying docker-compose.yml and monitoring/ configs on the target instance and verifying API health, Prometheus targets, and Grafana dashboards
-
-
-### Save Aur Commit Karne Ke Commands
-`README.md` save karne ke baad PowerShell mein yeh commands chala kar check aur push kar sakti hain:
+Manifests are in `k8s/` (Deployment, Service, and HPA). Apply and inspect them with:
 
 ```powershell
-git status
-git add README.md
-git commit -m "docs: add local serving stack and AWS deployment section to README"
-git push origin main
+kubectl apply -f k8s/
+kubectl get pods
+kubectl get hpa
+```
+
+Readiness and liveness probes use `/health`. Delete a pod to show Kubernetes replacing it, and scale replicas to show load balancing across pods.
+
+### BentoML
+
+The BentoML wrapper in `serving/` is the alternative serving path. Flask stays the required API, and BentoML is used to package and serve the same model.
+
+### AWS deployment
+
+Full steps are in `aws/README_AWS.md`:
+
+- Provision EC2, ECS, or EKS and restrict security group ports (5000, 9090, 3000) or place a load balancer in front.
+- Push the serving image to Amazon ECR.
+- Deploy `docker-compose.yml` and the `monitoring/` configs, then verify API health, Prometheus targets, and Grafana dashboards.
+
+`.github/workflows/deploy.yml` is manual only (`workflow_dispatch`). It logs in to AWS, builds `Dockerfile.api`, and pushes the image to the ECR repository `phishguard-api` tagged with the commit SHA. Configure these in GitHub without printing or committing values:
+
+- Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+- Variable: `AWS_REGION` (defaults to `us-east-1`)
+
+Set a budget alert before deploying, use the smallest instance size, and stop or delete billable resources after the demo.
+
+### CI quality gates
+
+`.github/workflows/ci.yml` runs on every push and pull request: Ruff linting, Bandit and pip-audit security scans, the DVC contract check, and the full pytest suite. When `models/phishguard_v1.joblib` is absent (as in CI), `tests/conftest.py` swaps in a fake model service so the API tests still run.
