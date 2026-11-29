@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +62,13 @@ class PhishGuardModelService:
             self.feature_order = list(selected.get("feature_order", DEFAULT_FEATURES))
             self.threshold = float(selected.get("threshold", 0.005))
             raw_labels = selected.get("label_names", {"0": "legitimate", "1": "phishing"})
+
+        override = os.environ.get("PHISHGUARD_THRESHOLD")
+        if override:
+            value = float(override)
+            if not 0.0 < value < 1.0:
+                raise ValueError("PHISHGUARD_THRESHOLD must be between 0 and 1.")
+            self.threshold = value
 
         self.label_names = {int(k): str(v) for k, v in raw_labels.items()}
 
