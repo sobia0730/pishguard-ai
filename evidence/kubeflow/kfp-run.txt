@@ -1,98 +1,120 @@
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 49.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
 
 [notice] A new release of pip is available: 24.0 -> 26.3
 [notice] To update, run: pip install --upgrade pip
-13:54:06.588 - INFO - Running pipeline: [95m'phishguard-ai-kfp-pipeline'[0m
+14:07:20.351 - INFO - Running pipeline: [95m'phishguard-ai-kfp-pipeline'[0m
 --------------------------------------------------------------------------------
-13:54:06.595 - INFO - Executing task [96m'preprocess-op'[0m
-13:54:06.595 - INFO - Streamed logs:
+14:07:20.360 - INFO - Executing task [96m'preprocess-op'[0m
+14:07:20.361 - INFO - Streamed logs:
 
     WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
-    [KFP Executor 2026-11-29 13:54:07,323 INFO]: Looking for component `preprocess_op` in --component_module_path `/tmp/tmp.yoPw3BpdIq/ephemeral_component.py`
-    [KFP Executor 2026-11-29 13:54:07,323 INFO]: Loading KFP component "preprocess_op" from /tmp/tmp.yoPw3BpdIq/ephemeral_component.py (directory "/tmp/tmp.yoPw3BpdIq" and module name "ephemeral_component")
-    [KFP Executor 2026-11-29 13:54:07,324 INFO]: Got executor_input:
+    [KFP Executor 2026-11-29 14:07:21,428 INFO]: Looking for component `preprocess_op` in --component_module_path `/tmp/tmp.SZxPivUPlY/ephemeral_component.py`
+    [KFP Executor 2026-11-29 14:07:21,428 INFO]: Loading KFP component "preprocess_op" from /tmp/tmp.SZxPivUPlY/ephemeral_component.py (directory "/tmp/tmp.SZxPivUPlY" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 14:07:21,429 INFO]: Got executor_input:
     {
         "inputs": {
             "parameterValues": {
-                "raw_data_path": "data/raw/url_features_extracted1.csv"
+                "raw_data_path": "data/raw/url_features_extracted1.csv",
+                "project_dir": "/app"
             }
         },
         "outputs": {
             "parameters": {
                 "Output": {
-                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/preprocess-op/Output"
+                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/preprocess-op/Output"
                 }
             },
-            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/preprocess-op/executor_output.json"
+            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/preprocess-op/executor_output.json"
         }
     }
-    [KFP Executor 2026-11-29 13:54:07,338 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/preprocess-op/executor_output.json.
+    Retained 99,549 of 101,219 rows
+    Clean CSV: data/processed/urls_clean.csv
+    Quality report: reports/data_quality.json
+    train: 70,301 rows, 43,454 groups, 44,300 phishing, 26,001 legitimate
+    validation: 15,076 rows, 9,312 groups, 9,484 phishing, 5,592 legitimate
+    test: 14,172 rows, 9,312 groups, 8,385 phishing, 5,787 legitimate
+    Feature definitions and split report: reports/feature_definitions.json
+    Prepared Feast snapshot: 99,549 URL records.
+    [KFP Executor 2026-11-29 14:07:47,754 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/preprocess-op/executor_output.json.
     
 
-13:54:07.358 - INFO - Task [96m'preprocess-op'[0m finished with status [92mSUCCESS[0m
-13:54:07.371 - INFO - Task [96m'preprocess-op'[0m outputs:
-    Output: 'processed:data/raw/url_features_extracted1.csv'
+14:07:47.786 - INFO - Task [96m'preprocess-op'[0m finished with status [92mSUCCESS[0m
+14:07:47.801 - INFO - Task [96m'preprocess-op'[0m outputs:
+    Output: 'data/processed'
 --------------------------------------------------------------------------------
-13:54:07.371 - INFO - Executing task [96m'train-op'[0m
-13:54:07.372 - INFO - Streamed logs:
+14:07:47.803 - INFO - Executing task [96m'train-op'[0m
+14:07:47.803 - INFO - Streamed logs:
 
     WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
-    [KFP Executor 2026-11-29 13:54:08,118 INFO]: Looking for component `train_op` in --component_module_path `/tmp/tmp.XBascgrHyb/ephemeral_component.py`
-    [KFP Executor 2026-11-29 13:54:08,119 INFO]: Loading KFP component "train_op" from /tmp/tmp.XBascgrHyb/ephemeral_component.py (directory "/tmp/tmp.XBascgrHyb" and module name "ephemeral_component")
-    [KFP Executor 2026-11-29 13:54:08,120 INFO]: Got executor_input:
+    [KFP Executor 2026-11-29 14:07:48,546 INFO]: Looking for component `train_op` in --component_module_path `/tmp/tmp.J461cqkF7N/ephemeral_component.py`
+    [KFP Executor 2026-11-29 14:07:48,546 INFO]: Loading KFP component "train_op" from /tmp/tmp.J461cqkF7N/ephemeral_component.py (directory "/tmp/tmp.J461cqkF7N" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 14:07:48,547 INFO]: Got executor_input:
     {
         "inputs": {
             "parameterValues": {
-                "max_depth": 12,
                 "n_estimators": 200,
-                "processed_ref": "processed:data/raw/url_features_extracted1.csv"
+                "max_depth": 12,
+                "processed_ref": "data/processed",
+                "project_dir": "/app"
             }
         },
         "outputs": {
             "parameters": {
                 "Output": {
-                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/train-op/Output"
+                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/train-op/Output"
                 }
             },
-            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/train-op/executor_output.json"
+            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/train-op/executor_output.json"
         }
     }
-    [KFP Executor 2026-11-29 13:54:08,141 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/train-op/executor_output.json.
+    Validation-only candidate: phishguard-candidate-1f6595d5b404
+    [KFP Executor 2026-11-29 14:08:08,612 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/train-op/executor_output.json.
     
 
-13:54:08.166 - INFO - Task [96m'train-op'[0m finished with status [92mSUCCESS[0m
-13:54:08.186 - INFO - Task [96m'train-op'[0m outputs:
-    Output: 'model_artifact:processed:data/raw/url_features_extracted1.csv:depth=12:est=200'
+14:08:08.634 - INFO - Task [96m'train-op'[0m finished with status [92mSUCCESS[0m
+14:08:08.648 - INFO - Task [96m'train-op'[0m outputs:
+    Output: 'models/candidates/candidate.joblib'
 --------------------------------------------------------------------------------
-13:54:08.187 - INFO - Executing task [96m'evaluate-op'[0m
-13:54:08.188 - INFO - Streamed logs:
+14:08:08.649 - INFO - Executing task [96m'evaluate-op'[0m
+14:08:08.650 - INFO - Streamed logs:
 
     WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
-    [KFP Executor 2026-11-29 13:54:09,102 INFO]: Looking for component `evaluate_op` in --component_module_path `/tmp/tmp.MqKA8hEq3x/ephemeral_component.py`
-    [KFP Executor 2026-11-29 13:54:09,102 INFO]: Loading KFP component "evaluate_op" from /tmp/tmp.MqKA8hEq3x/ephemeral_component.py (directory "/tmp/tmp.MqKA8hEq3x" and module name "ephemeral_component")
-    [KFP Executor 2026-11-29 13:54:09,103 INFO]: Got executor_input:
+    [KFP Executor 2026-11-29 14:08:09,361 INFO]: Looking for component `evaluate_op` in --component_module_path `/tmp/tmp.ki0P1QqNmR/ephemeral_component.py`
+    [KFP Executor 2026-11-29 14:08:09,361 INFO]: Loading KFP component "evaluate_op" from /tmp/tmp.ki0P1QqNmR/ephemeral_component.py (directory "/tmp/tmp.ki0P1QqNmR" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 14:08:09,362 INFO]: Got executor_input:
     {
         "inputs": {
             "parameterValues": {
+                "max_fpr": 0.1,
                 "min_pr_auc": 0.8,
-                "model_ref": "model_artifact:processed:data/raw/url_features_extracted1.csv:depth=12:est=200"
+                "model_ref": "models/candidates/candidate.joblib",
+                "project_dir": "/app"
             }
         },
         "outputs": {
             "parameters": {
                 "Output": {
-                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/evaluate-op/Output"
+                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/evaluate-op/Output"
                 }
             },
-            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/evaluate-op/executor_output.json"
+            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/evaluate-op/executor_output.json"
         }
     }
-    [KFP Executor 2026-11-29 13:54:09,120 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/evaluate-op/executor_output.json.
+    [KFP Executor 2026-11-29 14:08:09,435 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-14-07-20-351448/evaluate-op/executor_output.json.
     
 
-13:54:09.141 - INFO - Task [96m'evaluate-op'[0m finished with status [92mSUCCESS[0m
-13:54:09.155 - INFO - Task [96m'evaluate-op'[0m outputs:
-    Output: 'approved:model_artifact:processed:data/raw/url_features_extracted1.csv:depth=12:est=200:threshold=0.8'
+14:08:09.458 - INFO - Task [96m'evaluate-op'[0m finished with status [92mSUCCESS[0m
+14:08:09.467 - INFO - Task [96m'evaluate-op'[0m outputs:
+    Output: 'approved:random_forest:pr_auc=1.0000:fpr=0.0503:artifact=models/candidates/candidate.joblib'
 --------------------------------------------------------------------------------
-13:54:09.156 - INFO - Pipeline [95m'phishguard-ai-kfp-pipeline'[0m finished with status [92mSUCCESS[0m
-Pipeline finished: <kfp.dsl.pipeline_task.PipelineTask object at 0x7879526dc910>
+14:08:09.467 - INFO - Pipeline [95m'phishguard-ai-kfp-pipeline'[0m finished with status [92mSUCCESS[0m
+Pipeline finished: <kfp.dsl.pipeline_task.PipelineTask object at 0x7ddae975f7d0>

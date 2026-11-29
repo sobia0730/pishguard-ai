@@ -10,3 +10,5 @@ __pycache__/
 /models/
 /feature_store/feature_repo/data/
 /mlflow_local/
+
+local_outputs/
