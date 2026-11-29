@@ -4,19 +4,38 @@ on:
 permissions:
   contents: read
 env:
-  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-southeast-2' }}
 jobs:
   deploy-aws:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Pull model artifacts from DagsHub
+        env:
+          DAGSHUB_USERNAME: ${{ secrets.DAGSHUB_USERNAME }}
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+        run: |
+          python -m pip install --upgrade pip dvc
+          dvc remote modify --local dagshub auth basic
+          dvc remote modify --local dagshub user "$DAGSHUB_USERNAME"
+          dvc remote modify --local dagshub password "$DAGSHUB_TOKEN"
+          dvc pull -r dagshub train_candidate
+          ls -la models/candidates reports
+
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
+
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
+
       - name: Build and push
         run: |
           IMAGE=${{ steps.ecr.outputs.registry }}/phishguard-api:${{ github.sha }}
