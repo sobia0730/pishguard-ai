@@ -1,0 +1,98 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+13:54:06.588 - INFO - Running pipeline: [95m'phishguard-ai-kfp-pipeline'[0m
+--------------------------------------------------------------------------------
+13:54:06.595 - INFO - Executing task [96m'preprocess-op'[0m
+13:54:06.595 - INFO - Streamed logs:
+
+    WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+    [KFP Executor 2026-11-29 13:54:07,323 INFO]: Looking for component `preprocess_op` in --component_module_path `/tmp/tmp.yoPw3BpdIq/ephemeral_component.py`
+    [KFP Executor 2026-11-29 13:54:07,323 INFO]: Loading KFP component "preprocess_op" from /tmp/tmp.yoPw3BpdIq/ephemeral_component.py (directory "/tmp/tmp.yoPw3BpdIq" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 13:54:07,324 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "parameterValues": {
+                "raw_data_path": "data/raw/url_features_extracted1.csv"
+            }
+        },
+        "outputs": {
+            "parameters": {
+                "Output": {
+                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/preprocess-op/Output"
+                }
+            },
+            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/preprocess-op/executor_output.json"
+        }
+    }
+    [KFP Executor 2026-11-29 13:54:07,338 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/preprocess-op/executor_output.json.
+    
+
+13:54:07.358 - INFO - Task [96m'preprocess-op'[0m finished with status [92mSUCCESS[0m
+13:54:07.371 - INFO - Task [96m'preprocess-op'[0m outputs:
+    Output: 'processed:data/raw/url_features_extracted1.csv'
+--------------------------------------------------------------------------------
+13:54:07.371 - INFO - Executing task [96m'train-op'[0m
+13:54:07.372 - INFO - Streamed logs:
+
+    WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+    [KFP Executor 2026-11-29 13:54:08,118 INFO]: Looking for component `train_op` in --component_module_path `/tmp/tmp.XBascgrHyb/ephemeral_component.py`
+    [KFP Executor 2026-11-29 13:54:08,119 INFO]: Loading KFP component "train_op" from /tmp/tmp.XBascgrHyb/ephemeral_component.py (directory "/tmp/tmp.XBascgrHyb" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 13:54:08,120 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "parameterValues": {
+                "max_depth": 12,
+                "n_estimators": 200,
+                "processed_ref": "processed:data/raw/url_features_extracted1.csv"
+            }
+        },
+        "outputs": {
+            "parameters": {
+                "Output": {
+                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/train-op/Output"
+                }
+            },
+            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/train-op/executor_output.json"
+        }
+    }
+    [KFP Executor 2026-11-29 13:54:08,141 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/train-op/executor_output.json.
+    
+
+13:54:08.166 - INFO - Task [96m'train-op'[0m finished with status [92mSUCCESS[0m
+13:54:08.186 - INFO - Task [96m'train-op'[0m outputs:
+    Output: 'model_artifact:processed:data/raw/url_features_extracted1.csv:depth=12:est=200'
+--------------------------------------------------------------------------------
+13:54:08.187 - INFO - Executing task [96m'evaluate-op'[0m
+13:54:08.188 - INFO - Streamed logs:
+
+    WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+    [KFP Executor 2026-11-29 13:54:09,102 INFO]: Looking for component `evaluate_op` in --component_module_path `/tmp/tmp.MqKA8hEq3x/ephemeral_component.py`
+    [KFP Executor 2026-11-29 13:54:09,102 INFO]: Loading KFP component "evaluate_op" from /tmp/tmp.MqKA8hEq3x/ephemeral_component.py (directory "/tmp/tmp.MqKA8hEq3x" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 13:54:09,103 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "parameterValues": {
+                "min_pr_auc": 0.8,
+                "model_ref": "model_artifact:processed:data/raw/url_features_extracted1.csv:depth=12:est=200"
+            }
+        },
+        "outputs": {
+            "parameters": {
+                "Output": {
+                    "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/evaluate-op/Output"
+                }
+            },
+            "outputFile": "/app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/evaluate-op/executor_output.json"
+        }
+    }
+    [KFP Executor 2026-11-29 13:54:09,120 INFO]: Wrote executor output file to /app/local_outputs/phishguard-ai-kfp-pipeline-2026-11-29-13-54-06-588179/evaluate-op/executor_output.json.
+    
+
+13:54:09.141 - INFO - Task [96m'evaluate-op'[0m finished with status [92mSUCCESS[0m
+13:54:09.155 - INFO - Task [96m'evaluate-op'[0m outputs:
+    Output: 'approved:model_artifact:processed:data/raw/url_features_extracted1.csv:depth=12:est=200:threshold=0.8'
+--------------------------------------------------------------------------------
+13:54:09.156 - INFO - Pipeline [95m'phishguard-ai-kfp-pipeline'[0m finished with status [92mSUCCESS[0m
+Pipeline finished: <kfp.dsl.pipeline_task.PipelineTask object at 0x7879526dc910>

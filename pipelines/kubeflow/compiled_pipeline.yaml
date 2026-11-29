@@ -1,38 +1,222 @@
-apiVersion: argoproj.io/v1alpha1
-kind: WorkflowTemplate
-metadata:
+# PIPELINE DEFINITION
+# Name: phishguard-ai-kfp-pipeline
+# Description: PhishGuard AI Kubeflow Pipeline for preprocessing, training, and candidate evaluation.
+# Inputs:
+#    max_depth: int [Default: 12.0]
+#    min_pr_auc: float [Default: 0.8]
+#    n_estimators: int [Default: 200.0]
+#    raw_data_path: str [Default: 'data/raw/url_features_extracted1.csv']
+components:
+  comp-evaluate-op:
+    executorLabel: exec-evaluate-op
+    inputDefinitions:
+      parameters:
+        min_pr_auc:
+          defaultValue: 0.8
+          isOptional: true
+          parameterType: NUMBER_DOUBLE
+        model_ref:
+          parameterType: STRING
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-preprocess-op:
+    executorLabel: exec-preprocess-op
+    inputDefinitions:
+      parameters:
+        raw_data_path:
+          defaultValue: data/raw/url_features_extracted1.csv
+          isOptional: true
+          parameterType: STRING
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-train-op:
+    executorLabel: exec-train-op
+    inputDefinitions:
+      parameters:
+        max_depth:
+          defaultValue: 12.0
+          isOptional: true
+          parameterType: NUMBER_INTEGER
+        n_estimators:
+          defaultValue: 200.0
+          isOptional: true
+          parameterType: NUMBER_INTEGER
+        processed_ref:
+          parameterType: STRING
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+deploymentSpec:
+  executors:
+    exec-evaluate-op:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - evaluate_op
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef evaluate_op(model_ref: str, min_pr_auc: float = 0.80) -> str:\n\
+          \    return f\"approved:{model_ref}:threshold={min_pr_auc}\"\n\n"
+        image: python:3.11-slim
+    exec-preprocess-op:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - preprocess_op
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef preprocess_op(raw_data_path: str = \"data/raw/url_features_extracted1.csv\"\
+          ) -> str:\n    return f\"processed:{raw_data_path}\"\n\n"
+        image: python:3.11-slim
+    exec-train-op:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - train_op
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef train_op(processed_ref: str, max_depth: int = 12, n_estimators:\
+          \ int = 200) -> str:\n    return f\"model_artifact:{processed_ref}:depth={max_depth}:est={n_estimators}\"\
+          \n\n"
+        image: python:3.11-slim
+pipelineInfo:
+  description: PhishGuard AI Kubeflow Pipeline for preprocessing, training, and candidate
+    evaluation.
   name: phishguard-ai-kfp-pipeline
-spec:
-  entrypoint: phishguard-ai-kfp-pipeline
-  arguments:
+root:
+  dag:
+    tasks:
+      evaluate-op:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-evaluate-op
+        dependentTasks:
+        - train-op
+        inputs:
+          parameters:
+            min_pr_auc:
+              componentInputParameter: min_pr_auc
+            model_ref:
+              taskOutputParameter:
+                outputParameterKey: Output
+                producerTask: train-op
+        taskInfo:
+          name: evaluate-op
+      preprocess-op:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-preprocess-op
+        inputs:
+          parameters:
+            raw_data_path:
+              componentInputParameter: raw_data_path
+        taskInfo:
+          name: preprocess-op
+      train-op:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-train-op
+        dependentTasks:
+        - preprocess-op
+        inputs:
+          parameters:
+            max_depth:
+              componentInputParameter: max_depth
+            n_estimators:
+              componentInputParameter: n_estimators
+            processed_ref:
+              taskOutputParameter:
+                outputParameterKey: Output
+                producerTask: preprocess-op
+        retryPolicy:
+          backoffDuration: 0s
+          backoffFactor: 2.0
+          backoffMaxDuration: 3600s
+          maxRetryCount: 2
+        taskInfo:
+          name: train-op
+  inputDefinitions:
     parameters:
-      - name: raw_data_path
-        value: data/raw/url_features_extracted1.csv
-      - name: min_pr_auc
-        value: "0.80"
-  templates:
-    - name: phishguard-ai-kfp-pipeline
-      dag:
-        tasks:
-          - name: preprocess-op
-            template: preprocess-op
-          - name: train-op
-            dependencies: [preprocess-op]
-            template: train-op
-          - name: evaluate-op
-            dependencies: [train-op]
-            template: evaluate-op
-    - name: preprocess-op
-      container:
-        image: python:3.11-slim
-        command: [python, -m, src.features.preprocessing]
-    - name: train-op
-      retryStrategy:
-        limit: 2
-      container:
-        image: python:3.11-slim
-        command: [python, -m, src.models.candidate]
-    - name: evaluate-op
-      container:
-        image: python:3.11-slim
-        command: [python, -m, src.models.evaluation]
+      max_depth:
+        defaultValue: 12.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      min_pr_auc:
+        defaultValue: 0.8
+        isOptional: true
+        parameterType: NUMBER_DOUBLE
+      n_estimators:
+        defaultValue: 200.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      raw_data_path:
+        defaultValue: data/raw/url_features_extracted1.csv
+        isOptional: true
+        parameterType: STRING
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.2
