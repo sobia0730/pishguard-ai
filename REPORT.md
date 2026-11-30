@@ -222,6 +222,7 @@ Dataset drift over time	Accuracy loss	Drift monitor, alert, retraining and gated
 
 A fresh clone of the repository installs from requirements-dev.txt and the full test suite passes without any model file, because the API tests use a fake model service when the artifact is absent.
 
+
 Fresh clone test run
    ![Fresh clone tests](evidence/reproducibility/fresh-clone-tests.png)
 
