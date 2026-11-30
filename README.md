@@ -505,3 +505,36 @@ Set a budget alert before deploying, use the smallest instance size, and stop or
 ### CI quality gates
 
 `.github/workflows/ci.yml` runs on every push and pull request: Ruff linting, Bandit and pip-audit security scans, the DVC contract check, and the full pytest suite. When `models/phishguard_v1.joblib` is absent (as in CI), `tests/conftest.py` swaps in a fake model service so the API tests still run.
+## Environment variables and example API calls
+
+### Environment variable names (never commit values)
+
+| Name | Where it is used | Purpose |
+| --- | --- | --- |
+| `PORT` | API container | HTTP port, default 5000 |
+| `PHISHGUARD_THRESHOLD` | API container | Decision threshold override between 0 and 1, AWS uses 0.5 |
+| `PHISHGUARD_PROJECT_ROOT` | Airflow DAG | Absolute path of the repository |
+| `PHISHGUARD_PYTHON` | Airflow DAG | Python executable used by DVC stages |
+| `PHISHGUARD_DVC_REMOTE` | Airflow DAG | DVC remote name, default `dagshub` |
+| `TEST_URL` | `serving/bentoml_service.py` | Sample URL for the local smoke test |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | GitHub secrets | Deploy workflow login to AWS |
+| `DAGSHUB_USERNAME`, `DAGSHUB_TOKEN` | GitHub secrets | Pull DVC data in the deploy workflow |
+| `AWS_REGION` | GitHub variable | AWS region, `ap-southeast-2` |
+
+### Example requests and responses (AWS endpoint, threshold 0.5)
+
+```powershell
+curl.exe -s http://<EC2 public IP>:5000/health
+'{"url": "http://192.168.1.1/login"}' | Out-File -Encoding ascii body.json
+curl.exe -s -X POST http://<EC2 public IP>:5000/predict -H "Content-Type: application/json" --data-binary "@body.json"
+```
+
+Health response (fields): `status`, `model_loaded`, `model_version`, `threshold`, `uptime_seconds`.
+
+Predict response (fields): `url`, `phishing_probability`, `threshold`, `label_id`, `prediction`, `is_phishing`, `model_version`, `model_name`, `features`, `latency_ms`. For this URL the model returns `"prediction": "phishing"`, `"is_phishing": true` and a probability of 1.0.
+
+An empty or missing `url` returns HTTP 400:
+
+```json
+{"error": "Invalid payload. Provide JSON with a non-empty 'url' string."}
+```
